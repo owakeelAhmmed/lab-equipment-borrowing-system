@@ -64,6 +64,24 @@ export class BorrowingService {
     const where = {
       userId,
       ...(query.status ? { status: query.status } : {}),
+      ...(query.equipmentId ? { equipmentId: query.equipmentId } : {}),
+      ...(query.search
+        ? {
+            OR: [
+              { purpose: { contains: query.search, mode: "insensitive" as const } },
+              {
+                equipment: {
+                  name: { contains: query.search, mode: "insensitive" as const },
+                },
+              },
+              {
+                equipment: {
+                  code: { contains: query.search, mode: "insensitive" as const },
+                },
+              },
+            ],
+          }
+        : {}),
     };
     const { items, total } = await borrowingRepository.findMany(
       where,
@@ -82,7 +100,27 @@ export class BorrowingService {
   }
 
   async listAllRequests(query: ListBorrowQuery) {
-    const where = query.status ? { status: query.status } : {};
+    const where = {
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.equipmentId ? { equipmentId: query.equipmentId } : {}),
+      ...(query.search
+        ? {
+            OR: [
+              { purpose: { contains: query.search, mode: "insensitive" as const } },
+              {
+                equipment: {
+                  name: { contains: query.search, mode: "insensitive" as const },
+                },
+              },
+              {
+                equipment: {
+                  code: { contains: query.search, mode: "insensitive" as const },
+                },
+              },
+            ],
+          }
+        : {}),
+    };
     const { items, total } = await borrowingRepository.findMany(
       where,
       query,
