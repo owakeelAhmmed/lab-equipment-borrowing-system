@@ -1,6 +1,7 @@
-import type { ApiErrorResponse } from "../types/api.js";
 import type { NextFunction, Request, Response } from "express";
 import { env } from "../config/env.js";
+import { Prisma } from "../generated/prisma/client.js";
+import type { ApiErrorResponse } from "../types/api.js";
 
 export class AppError extends Error {
   public readonly statusCode: number;
@@ -53,6 +54,21 @@ export function errorHandler(
       },
     };
     res.status(400).json(body);
+    return;
+  }
+
+  if (
+    err instanceof Prisma.PrismaClientKnownRequestError &&
+    err.code === "P2002"
+  ) {
+    const body: ApiErrorResponse = {
+      success: false,
+      error: {
+        code: "CONFLICT",
+        message: "A record with this unique value already exists.",
+      },
+    };
+    res.status(409).json(body);
     return;
   }
 

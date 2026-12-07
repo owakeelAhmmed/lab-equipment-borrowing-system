@@ -1,26 +1,43 @@
 import type { NextFunction, Request, Response } from "express";
+import type { ZodType } from "zod";
 import { AppError } from "../middleware/error-handler.js";
 
-export type ValidatorFn<T> = (
-  input: unknown,
-) => { success: true; data: T } | { success: false; errors: unknown };
-
-export function validateBody<T>(validator: ValidatorFn<T>) {
+export function validateBody<T>(schema: ZodType<T>) {
   return (req: Request, _res: Response, next: NextFunction): void => {
-    const result = validator(req.body);
+    const result = schema.safeParse(req.body);
     if (!result.success) {
       next(
         new AppError(
-          "Request validation failed.",
+          "Request body validation failed.",
           400,
           "VALIDATION_ERROR",
-          result.errors,
+          result.error.flatten(),
         ),
       );
       return;
     }
 
     req.body = result.data;
+    next();
+  };
+}
+
+export function validateQuery<T>(schema: ZodType<T>) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const result = schema.safeParse(req.query);
+    if (!result.success) {
+      next(
+        new AppError(
+          "Query parameter validation failed.",
+          400,
+          "VALIDATION_ERROR",
+          result.error.flatten(),
+        ),
+      );
+      return;
+    }
+
+    res.locals.validatedQuery = result.data;
     next();
   };
 }

@@ -1,5 +1,4 @@
 // Prisma schema for Lab Equipment Borrowing & Tracking System
-// Database models (Better Auth tables + borrowing domain models) will be added in the next phase.
 
 generator client {
   provider = "prisma-client"
@@ -10,16 +9,54 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  STUDENT
+  STAFF
+  ADMIN
+}
+
+enum EquipmentStatus {
+  AVAILABLE
+  MAINTENANCE
+  RETIRED
+}
+
+enum BorrowRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ISSUED
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
+enum ItemCondition {
+  GOOD
+  DAMAGED
+  LOST
+}
+
 model User {
   id            String    @id
   name          String
   email         String
   emailVerified Boolean   @default(false)
   image         String?
+  role          Role      @default(STUDENT)
+  studentId     String?   @unique
+  department    String?
+  isActive      Boolean   @default(true)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+
+  borrowRequests   BorrowRequest[]    @relation("Requester")
+  reviewedRequests BorrowRequest[]    @relation("Reviewer")
+  issuedRecords    Issuance[]         @relation("Issuer")
+  returnRecords    ReturnRecord[]     @relation("Receiver")
+  historyEntries   BorrowingHistory[] @relation("HistoryActor")
 
   @@unique([email])
   @@map("user")
@@ -71,4 +108,113 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model EquipmentCategory {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  description String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  equipment   Equipment[]
+
+  @@map("equipment_category")
+}
+
+model Equipment {
+  id                String          @id @default(cuid())
+  name              String
+  code              String          @unique
+  description       String?
+  categoryId        String
+  category          EquipmentCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  totalQuantity     Int
+  availableQuantity Int
+  status            EquipmentStatus @default(AVAILABLE)
+  location          String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  borrowRequests    BorrowRequest[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@map("equipment")
+}
+
+model BorrowRequest {
+  id             String              @id @default(cuid())
+  userId         String
+  user           User                @relation("Requester", fields: [userId], references: [id], onDelete: Restrict)
+  equipmentId    String
+  equipment      Equipment           @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  quantity       Int                 @default(1)
+  purpose        String
+  requestedStart DateTime
+  requestedEnd   DateTime
+  status         BorrowRequestStatus @default(PENDING)
+  reviewedById   String?
+  reviewedBy     User?               @relation("Reviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt     DateTime?
+  reviewNote     String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  issuance     Issuance?
+  returnRecord ReturnRecord?
+  history      BorrowingHistory[]
+
+  @@index([userId])
+  @@index([equipmentId])
+  @@index([status])
+  @@map("borrow_request")
+}
+
+model Issuance {
+  id              String        @id @default(cuid())
+  borrowRequestId String        @unique
+  borrowRequest   BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Restrict)
+  issuedById      String
+  issuedBy        User          @relation("Issuer", fields: [issuedById], references: [id], onDelete: Restrict)
+  issuedAt        DateTime      @default(now())
+  dueAt           DateTime
+  conditionOut    ItemCondition @default(GOOD)
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([issuedById])
+  @@index([dueAt])
+  @@map("issuance")
+}
+
+model ReturnRecord {
+  id              String        @id @default(cuid())
+  borrowRequestId String        @unique
+  borrowRequest   BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Restrict)
+  receivedById    String
+  receivedBy      User          @relation("Receiver", fields: [receivedById], references: [id], onDelete: Restrict)
+  returnedAt      DateTime      @default(now())
+  conditionIn     ItemCondition @default(GOOD)
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([receivedById])
+  @@map("return_record")
+}
+
+model BorrowingHistory {
+  id              String               @id @default(cuid())
+  borrowRequestId String
+  borrowRequest   BorrowRequest        @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
+  actorId         String
+  actor           User                 @relation("HistoryActor", fields: [actorId], references: [id], onDelete: Restrict)
+  fromStatus      BorrowRequestStatus?
+  toStatus        BorrowRequestStatus
+  note            String?
+  createdAt       DateTime             @default(now())
+
+  @@index([borrowRequestId])
+  @@index([actorId])
+  @@map("borrowing_history")
 }

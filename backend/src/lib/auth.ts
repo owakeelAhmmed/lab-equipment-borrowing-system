@@ -5,11 +5,6 @@ import { prisma } from "./prisma.js";
 
 /**
  * Centralized Better Auth server configuration.
- *
- * Next steps before enabling auth flows:
- * 1. Set DATABASE_URL and BETTER_AUTH_SECRET in your .env file.
- * 2. Generate Better Auth Prisma models into apps/api/prisma/schema.prisma.
- * 3. Run Prisma migrations and regenerate Prisma Client.
  */
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -20,5 +15,12 @@ export const auth = betterAuth({
   trustedOrigins: [env.FRONTEND_URL],
   emailAndPassword: {
     enabled: true,
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 7, // 7 days
+    updateAge: 60 * 60 * 24, // refresh session every 24h
+  },
+  advanced: {
+    useSecureCookies: env.NODE_ENV === "production",
   },
 });
