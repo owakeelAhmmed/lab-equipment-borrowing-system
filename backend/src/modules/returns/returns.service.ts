@@ -1,10 +1,18 @@
-import { BorrowRequestStatus, ItemCondition } from "../../generated/prisma/client.js";
+import {
+  BorrowRequestStatus,
+  ItemCondition,
+  Role,
+} from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../middleware/error-handler.js";
+import type { AuthenticatedUser } from "../../types/express.js";
 import { borrowingRepository } from "../borrowing/borrowing.repository.js";
 import { equipmentRepository } from "../equipment/equipment.repository.js";
 import { returnsRepository } from "./returns.repository.js";
-import type { ReturnEquipmentInput } from "./returns.validation.js";
+import type {
+  ListReturnsQuery,
+  ReturnEquipmentInput,
+} from "./returns.validation.js";
 
 export class ReturnsService {
   async recordReturn(receiverId: string, data: ReturnEquipmentInput) {
@@ -84,6 +92,50 @@ export class ReturnsService {
 
       return { returnRecord, wasOverdue };
     });
+  }
+
+  async listAllReturns(query: ListReturnsQuery) {
+    const { items, total } = await returnsRepository.findMany({}, query);
+    return {
+      items,
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
+  }
+
+  async listMyReturns(userId: string, query: ListReturnsQuery) {
+    const { items, total } = await returnsRepository.findMany(
+      { borrowRequest: { userId } },
+      query,
+    );
+    return {
+      items,
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
+  }
+
+  async getReturnById(id: string, actor: AuthenticatedUser) {
+    const record = await returnsRepository.findById(id);
+    if (!record) {
+      throw new AppError("Return record not found.", 404, "NOT_FOUND");
+    }
+
+    const isStaffOrAdmin =
+      actor.role === Role.STAFF || actor.role === Role.ADMIN;
+    if (!isStaffOrAdmin && record.borrowRequest.userId !== actor.id) {
+      throw new AppError("Forbidden.", 403, "FORBIDDEN");
+    }
+
+    return record;
   }
 
   async markOverdue(actorId: string) {

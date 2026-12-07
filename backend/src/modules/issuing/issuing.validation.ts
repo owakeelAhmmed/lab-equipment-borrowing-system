@@ -8,4 +8,10 @@ export const issueEquipmentSchema = z.object({
   notes: z.string().trim().max(500).optional(),
 });
 
+export const listIssuanceQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
 export type IssueEquipmentInput = z.infer<typeof issueEquipmentSchema>;
+export type ListIssuanceQuery = z.infer<typeof listIssuanceQuerySchema>;

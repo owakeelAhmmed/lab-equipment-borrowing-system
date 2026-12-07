@@ -1,10 +1,14 @@
-import { BorrowRequestStatus } from "../../generated/prisma/client.js";
+import { BorrowRequestStatus, Role } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../middleware/error-handler.js";
+import type { AuthenticatedUser } from "../../types/express.js";
 import { borrowingRepository } from "../borrowing/borrowing.repository.js";
 import { equipmentRepository } from "../equipment/equipment.repository.js";
 import { issuingRepository } from "./issuing.repository.js";
-import type { IssueEquipmentInput } from "./issuing.validation.js";
+import type {
+  IssueEquipmentInput,
+  ListIssuanceQuery,
+} from "./issuing.validation.js";
 
 export class IssuingService {
   async issueEquipment(issuerId: string, data: IssueEquipmentInput) {
@@ -86,6 +90,50 @@ export class IssuingService {
 
       return issuance;
     });
+  }
+
+  async listAllIssuances(query: ListIssuanceQuery) {
+    const { items, total } = await issuingRepository.findMany({}, query);
+    return {
+      items,
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
+  }
+
+  async listMyIssuances(userId: string, query: ListIssuanceQuery) {
+    const { items, total } = await issuingRepository.findMany(
+      { borrowRequest: { userId } },
+      query,
+    );
+    return {
+      items,
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        totalPages: Math.ceil(total / query.limit),
+      },
+    };
+  }
+
+  async getIssuanceById(id: string, actor: AuthenticatedUser) {
+    const issuance = await issuingRepository.findById(id);
+    if (!issuance) {
+      throw new AppError("Issuance record not found.", 404, "NOT_FOUND");
+    }
+
+    const isStaffOrAdmin =
+      actor.role === Role.STAFF || actor.role === Role.ADMIN;
+    if (!isStaffOrAdmin && issuance.borrowRequest.userId !== actor.id) {
+      throw new AppError("Forbidden.", 403, "FORBIDDEN");
+    }
+
+    return issuance;
   }
 }
 
