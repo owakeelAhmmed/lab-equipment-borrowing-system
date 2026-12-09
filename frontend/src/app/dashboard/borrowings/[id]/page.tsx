@@ -5,6 +5,8 @@ import {
   ReviewRequestDialog,
   type ReviewAction,
 } from "@/components/borrowing/review-request-dialog";
+import { IssueEquipmentDialog } from "@/components/issuing/issue-equipment-dialog";
+import { ReturnEquipmentDialog } from "@/components/returns/return-equipment-dialog";
 import { AppIcon } from "@/components/shared/app-icon";
 import { PageContainer, PageHeader } from "@/components/shared/page-shell";
 import {
@@ -62,6 +64,8 @@ function StaffBorrowingDetailsContent() {
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [reviewAction, setReviewAction] = useState<ReviewAction | null>(null);
+  const [issueOpen, setIssueOpen] = useState(false);
+  const [returnOpen, setReturnOpen] = useState(false);
 
   const handleReload = useCallback(() => {
     setLoading(true);
@@ -106,6 +110,10 @@ function StaffBorrowingDetailsContent() {
 
   const canReview = Boolean(
     request && request.status === "PENDING" && user?.id !== request.userId,
+  );
+  const canIssue = Boolean(request && request.status === "APPROVED");
+  const canReturn = Boolean(
+    request && (request.status === "ISSUED" || request.status === "OVERDUE"),
   );
 
   return (
@@ -174,6 +182,36 @@ function StaffBorrowingDetailsContent() {
                       Reject Request
                     </Button>
                   </>
+                ) : null}
+                {canIssue ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setIssueOpen(true)}
+                    className="h-9 rounded-[var(--radius)] px-3.5 text-xs font-bold"
+                  >
+                    <AppIcon
+                      icon="withicons-suite:package"
+                      size="sm"
+                      className="mr-1.5"
+                    />
+                    Issue Equipment
+                  </Button>
+                ) : null}
+                {canReturn ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setReturnOpen(true)}
+                    className="h-9 rounded-[var(--radius)] px-3.5 text-xs font-bold"
+                  >
+                    <AppIcon
+                      icon="withicons-suite:rotate-ccw"
+                      size="sm"
+                      className="mr-1.5"
+                    />
+                    Process Return
+                  </Button>
                 ) : null}
               </div>
             }
@@ -377,6 +415,18 @@ function StaffBorrowingDetailsContent() {
               if (!open) setReviewAction(null);
             }}
             onCompleted={handleReload}
+          />
+          <IssueEquipmentDialog
+            request={request}
+            open={issueOpen}
+            onOpenChange={setIssueOpen}
+            onIssued={handleReload}
+          />
+          <ReturnEquipmentDialog
+            request={request}
+            open={returnOpen}
+            onOpenChange={setReturnOpen}
+            onReturned={handleReload}
           />
         </div>
       ) : null}

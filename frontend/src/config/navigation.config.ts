@@ -39,7 +39,7 @@ export const staffNavigation: NavItem[] = [
   },
   {
     title: "Issuing",
-    href: "/dashboard/issuing",
+    href: "/dashboard/issuances",
     icon: "withicons-suite:package",
   },
   {
