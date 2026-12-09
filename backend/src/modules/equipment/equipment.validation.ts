@@ -33,6 +33,7 @@ export const createEquipmentSchema = z.object({
   availableQuantity: z.number().int().min(0).optional(),
   status: z.nativeEnum(EquipmentStatus).optional(),
   location: z.string().trim().max(150).optional(),
+  imageUrl: z.string().trim().url().max(500).nullable().optional(),
 });
 
 export const updateEquipmentSchema = createEquipmentSchema.partial();

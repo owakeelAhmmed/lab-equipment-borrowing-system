@@ -46,14 +46,20 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({
+  children,
+  initialUser = null,
+}: {
+  children: ReactNode;
+  initialUser?: AuthenticatedUser | null;
+}) {
   const {
     data: session,
     isPending: isSessionPending,
     refetch: refetchBetterAuthSession,
   } = useSession();
 
-  const [user, setUser] = useState<AuthenticatedUser | null>(null);
+  const [user, setUser] = useState<AuthenticatedUser | null>(initialUser);
   const [isProfileLoading, setIsProfileLoading] = useState(false);
   const [isAccountInactive, setIsAccountInactive] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -223,11 +229,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const hasSession = Boolean(session?.user?.id);
+  const hasSession = Boolean(session?.user?.id) || Boolean(initialUser && user);
   const currentUser = hasSession ? user : null;
   const currentAccountInactive = hasSession ? isAccountInactive : false;
   const currentAuthError = hasSession ? authError : null;
-  const isLoading = isSessionPending || (hasSession && isProfileLoading);
+  const needsProfileFetch =
+    Boolean(session?.user?.id) &&
+    currentUser?.id !== session?.user?.id &&
+    !currentAccountInactive &&
+    !currentAuthError;
+  const isLoading =
+    (isSessionPending && !initialUser) ||
+    (hasSession && (isProfileLoading || needsProfileFetch));
 
   const value = useMemo<AuthContextValue>(
     () => ({

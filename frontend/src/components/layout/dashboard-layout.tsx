@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -20,7 +21,7 @@ import {
 } from "@/config/navigation.config";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 interface DashboardLayoutProps {
@@ -78,6 +79,7 @@ export function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navItems = getNavigationForRole(role);
   const initials = userName
@@ -173,21 +175,23 @@ export function DashboardLayout({
                 align="end"
                 className="w-56 rounded-[var(--radius)]"
               >
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-0.5">
-                    <p className="truncate text-sm font-bold">{userName}</p>
-                    {userEmail ? (
-                      <p className="truncate text-xs text-muted-foreground">
-                        {userEmail}
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-0.5">
+                      <p className="truncate text-sm font-bold">{userName}</p>
+                      {userEmail ? (
+                        <p className="truncate text-xs text-muted-foreground">
+                          {userEmail}
+                        </p>
+                      ) : null}
+                      <p className="text-[11px] font-medium text-muted-foreground">
+                        Role: {role}
                       </p>
-                    ) : null}
-                    <p className="text-[11px] font-medium text-muted-foreground">
-                      Role: {role}
-                    </p>
-                  </div>
-                </DropdownMenuLabel>
+                    </div>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
+                <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
                   <AppIcon icon="withicons-suite:user" size="sm" className="mr-2" />
                   Profile
                 </DropdownMenuItem>
