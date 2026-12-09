@@ -40,7 +40,7 @@ export function EmptyState({
       )}
     >
       <AppIcon
-        icon="solar:inbox-linear"
+        icon="withicons-suite:inbox"
         size="xl"
         className="mb-3 text-muted-foreground"
       />
@@ -71,7 +71,7 @@ export function ErrorState({
       variant="destructive"
       className={cn("rounded-[var(--radius-lg)]", className)}
     >
-      <AppIcon icon="solar:danger-circle-linear" size="sm" />
+      <AppIcon icon="withicons-suite:alert-circle" size="sm" />
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <span>{message}</span>

@@ -70,7 +70,7 @@ export function SearchableSelect({
           {loading ? "Loading..." : (selected?.label ?? placeholder)}
         </span>
         <AppIcon
-          icon="solar:sort-vertical-linear"
+          icon="withicons-suite:chevrons-up-down"
           size="sm"
           className="ml-2 opacity-50"
         />
@@ -95,10 +95,10 @@ export function SearchableSelect({
                   }}
                 >
                   <AppIcon
-                    icon="solar:check-circle-linear"
+                    icon="withicons-suite:check-circle"
                     size="sm"
                     className={cn(
-                      "mr-2",
+                      "mr-2 text-primary dark:text-brand-mint",
                       value === opt.value ? "opacity-100" : "opacity-0",
                     )}
                   />

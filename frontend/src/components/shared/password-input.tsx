@@ -28,7 +28,7 @@ export function PasswordInput({
         aria-label={visible ? "Hide password" : "Show password"}
       >
         <AppIcon
-          icon={visible ? "solar:eye-closed-linear" : "solar:eye-linear"}
+          icon={visible ? "withicons-suite:eye-off" : "withicons-suite:eye"}
           size="sm"
         />
       </Button>

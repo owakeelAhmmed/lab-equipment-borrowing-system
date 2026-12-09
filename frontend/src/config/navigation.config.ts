@@ -7,50 +7,50 @@ export interface NavItem {
 }
 
 export const studentNavigation: NavItem[] = [
-  { title: "Dashboard", href: "/dashboard", icon: "solar:widget-2-linear" },
+  { title: "Dashboard", href: "/dashboard", icon: "withicons-suite:layout-dashboard" },
   {
     title: "Equipment Catalog",
     href: "/dashboard/equipment",
-    icon: "solar:test-tube-linear",
+    icon: "withicons-suite:test-tube",
   },
   {
     title: "My Requests",
     href: "/dashboard/requests",
-    icon: "solar:clipboard-list-linear",
+    icon: "withicons-suite:clipboard-list",
   },
   {
     title: "Borrowing History",
     href: "/dashboard/history",
-    icon: "solar:history-linear",
+    icon: "withicons-suite:history",
   },
 ];
 
 export const staffNavigation: NavItem[] = [
-  { title: "Dashboard", href: "/dashboard", icon: "solar:widget-2-linear" },
+  { title: "Dashboard", href: "/dashboard", icon: "withicons-suite:layout-dashboard" },
   {
     title: "Equipment",
     href: "/dashboard/equipment",
-    icon: "solar:test-tube-linear",
+    icon: "withicons-suite:test-tube",
   },
   {
     title: "Borrow Requests",
-    href: "/dashboard/requests",
-    icon: "solar:clipboard-check-linear",
+    href: "/dashboard/borrowings",
+    icon: "withicons-suite:clipboard-check",
   },
   {
     title: "Issuing",
     href: "/dashboard/issuing",
-    icon: "solar:box-linear",
+    icon: "withicons-suite:package",
   },
   {
     title: "Returns & Overdue",
     href: "/dashboard/returns",
-    icon: "solar:restart-linear",
+    icon: "withicons-suite:rotate-ccw",
   },
   {
     title: "History",
     href: "/dashboard/history",
-    icon: "solar:history-linear",
+    icon: "withicons-suite:history",
   },
 ];
 
@@ -59,7 +59,7 @@ export const adminNavigation: NavItem[] = [
   {
     title: "Users & Roles",
     href: "/dashboard/users",
-    icon: "solar:users-group-rounded-linear",
+    icon: "withicons-suite:users-round",
   },
 ];
 
