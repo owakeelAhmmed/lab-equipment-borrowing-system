@@ -13,6 +13,7 @@
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand-mint: var(--brand-mint);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -64,89 +65,109 @@
   --sidebar-width: 16rem;
   --header-height: 3.75rem;
 
-  --background: oklch(0.985 0.002 247);
-  --foreground: oklch(0.16 0.015 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0.015 255);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.16 0.015 255);
+  /* Brand & Neutral Surfaces (Light Mode) */
+  --background: #f4f5f4;
+  --foreground: #141a17;
+  --card: #ffffff;
+  --card-foreground: #141a17;
+  --popover: #ffffff;
+  --popover-foreground: #141a17;
 
-  --primary: oklch(0.24 0.03 255);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0.005 247);
-  --secondary-foreground: oklch(0.24 0.03 255);
-  --muted: oklch(0.955 0.005 247);
-  --muted-foreground: oklch(0.48 0.015 255);
-  --accent: oklch(0.945 0.008 247);
-  --accent-foreground: oklch(0.20 0.02 255);
+  /* Primary Emerald Green & Supporting Mint/Neutral Tokens */
+  --primary: #118653;
+  --primary-foreground: #ffffff;
+  --brand-mint: #8bb9a5;
+  --secondary: #eef0ef;
+  --secondary-foreground: #1f2924;
+  --muted: #eceeed;
+  --muted-foreground: #5c6661;
+  --accent: #e6f2ec;
+  --accent-foreground: #0d6941;
 
-  --destructive: oklch(0.56 0.22 25);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.55 0.16 150);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.72 0.16 70);
-  --warning-foreground: oklch(0.18 0.02 60);
-  --info: oklch(0.56 0.16 245);
-  --info-foreground: oklch(0.985 0 0);
+  /* Semantic Feedback (Accessible, no competing brand hues) */
+  --destructive: #c62828;
+  --destructive-foreground: #ffffff;
+  --success: #118653;
+  --success-foreground: #ffffff;
+  --warning: #b47d16;
+  --warning-foreground: #5c3f08;
+  --info: #2d6f55;
+  --info-foreground: #ffffff;
 
-  --border: oklch(0.89 0.006 247);
-  --input: oklch(0.87 0.008 247);
-  --ring: oklch(0.45 0.04 255);
+  /* Neutral Borders & Emerald Focus Ring */
+  --border: #dfe3e1;
+  --input: #d2d7d4;
+  --ring: #118653;
 
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.20 0.015 255);
-  --sidebar-primary: oklch(0.24 0.03 255);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.955 0.006 247);
-  --sidebar-accent-foreground: oklch(0.18 0.02 255);
-  --sidebar-border: oklch(0.90 0.006 247);
-  --sidebar-ring: oklch(0.45 0.04 255);
+  /* Sidebar Tokens */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1f2924;
+  --sidebar-primary: #118653;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6f2ec;
+  --sidebar-accent-foreground: #0d6941;
+  --sidebar-border: #dfe3e1;
+  --sidebar-ring: #118653;
 
-  --chart-1: oklch(0.55 0.16 245);
-  --chart-2: oklch(0.55 0.16 150);
-  --chart-3: oklch(0.72 0.16 70);
-  --chart-4: oklch(0.56 0.22 25);
-  --chart-5: oklch(0.52 0.14 290);
+  /* Chart Palette (Emerald Green, Soft Mint Green & Neutrals) */
+  --chart-1: #118653;
+  --chart-2: #8bb9a5;
+  --chart-3: #0b5e3a;
+  --chart-4: #4c9f7a;
+  --chart-5: #7d8782;
 }
 
 .dark {
-  --background: oklch(0.14 0.01 255);
-  --foreground: oklch(0.96 0.004 247);
-  --card: oklch(0.18 0.012 255);
-  --card-foreground: oklch(0.96 0.004 247);
-  --popover: oklch(0.18 0.012 255);
-  --popover-foreground: oklch(0.96 0.004 247);
+  /* Dark Neutral Surfaces */
+  --background: #111312;
+  --foreground: #f2f4f3;
+  --card: #181b1a;
+  --card-foreground: #f2f4f3;
+  --popover: #181b1a;
+  --popover-foreground: #f2f4f3;
 
-  --primary: oklch(0.92 0.008 247);
-  --primary-foreground: oklch(0.16 0.015 255);
-  --secondary: oklch(0.24 0.014 255);
-  --secondary-foreground: oklch(0.96 0.004 247);
-  --muted: oklch(0.24 0.014 255);
-  --muted-foreground: oklch(0.68 0.01 247);
-  --accent: oklch(0.26 0.016 255);
-  --accent-foreground: oklch(0.96 0.004 247);
+  /* Same Emerald Green Brand Identity */
+  --primary: #118653;
+  --primary-foreground: #ffffff;
+  --brand-mint: #8bb9a5;
+  --secondary: #222624;
+  --secondary-foreground: #f2f4f3;
+  --muted: #222624;
+  --muted-foreground: #9ea6a2;
+  --accent: #1c2d25;
+  --accent-foreground: #8bb9a5;
 
-  --destructive: oklch(0.64 0.20 25);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.64 0.15 150);
-  --success-foreground: oklch(0.14 0.01 150);
-  --warning: oklch(0.76 0.15 70);
-  --warning-foreground: oklch(0.16 0.02 60);
-  --info: oklch(0.66 0.15 245);
-  --info-foreground: oklch(0.14 0.01 245);
+  /* Semantic Feedback (Accessible in Dark Mode) */
+  --destructive: #e05252;
+  --destructive-foreground: #ffffff;
+  --success: #34b37c;
+  --success-foreground: #0d1f17;
+  --warning: #d9a441;
+  --warning-foreground: #1a1509;
+  --info: #8bb9a5;
+  --info-foreground: #0f1a15;
 
-  --border: oklch(0.28 0.014 255);
-  --input: oklch(0.30 0.014 255);
-  --ring: oklch(0.70 0.03 255);
+  /* Neutral Dark Borders & Mint-Emerald Focus Ring */
+  --border: #2a2f2d;
+  --input: #323835;
+  --ring: #8bb9a5;
 
-  --sidebar: oklch(0.16 0.012 255);
-  --sidebar-foreground: oklch(0.94 0.005 247);
-  --sidebar-primary: oklch(0.92 0.008 247);
-  --sidebar-primary-foreground: oklch(0.16 0.015 255);
-  --sidebar-accent: oklch(0.24 0.014 255);
-  --sidebar-accent-foreground: oklch(0.96 0.004 247);
-  --sidebar-border: oklch(0.26 0.014 255);
-  --sidebar-ring: oklch(0.70 0.03 255);
+  /* Sidebar Tokens */
+  --sidebar: #151817;
+  --sidebar-foreground: #e8ecea;
+  --sidebar-primary: #118653;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1c2d25;
+  --sidebar-accent-foreground: #8bb9a5;
+  --sidebar-border: #262b29;
+  --sidebar-ring: #8bb9a5;
+
+  /* Chart Palette (Dark Mode) */
+  --chart-1: #1a9e64;
+  --chart-2: #8bb9a5;
+  --chart-3: #118653;
+  --chart-4: #5cb88e;
+  --chart-5: #8c9691;
 }
 
 @layer base {
@@ -158,5 +179,8 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+  a {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 }

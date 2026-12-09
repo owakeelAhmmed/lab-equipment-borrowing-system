@@ -54,7 +54,7 @@ function SidebarNav({
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-[var(--radius)] px-3 py-2.5 text-sm font-medium transition-colors",
+              "flex items-center gap-3 rounded-[var(--radius)] px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               isActive
                 ? "bg-sidebar-primary text-sidebar-primary-foreground"
                 : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
@@ -93,7 +93,7 @@ export function DashboardLayout({
       <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <div className="flex h-[var(--header-height)] items-center gap-2.5 border-b border-sidebar-border px-5">
           <AppIcon
-            icon="solar:test-tube-linear"
+            icon="withicons-suite:test-tube"
             size="lg"
             className="text-sidebar-primary"
           />
@@ -121,12 +121,12 @@ export function DashboardLayout({
                   />
                 }
               >
-                <AppIcon icon="solar:hamburger-menu-linear" size="md" />
+                <AppIcon icon="withicons-suite:menu" size="md" />
               </SheetTrigger>
               <SheetContent side="left" className="w-64 bg-sidebar p-0">
                 <div className="flex h-[var(--header-height)] items-center gap-2.5 border-b border-sidebar-border px-5">
                   <AppIcon
-                    icon="solar:test-tube-linear"
+                    icon="withicons-suite:test-tube"
                     size="lg"
                     className="text-sidebar-primary"
                   />
@@ -161,7 +161,7 @@ export function DashboardLayout({
                 }
               >
                 <Avatar className="size-6">
-                  <AvatarFallback className="text-xs font-bold">
+                  <AvatarFallback className="bg-accent text-xs font-bold text-accent-foreground">
                     {initials || "U"}
                   </AvatarFallback>
                 </Avatar>
@@ -188,13 +188,13 @@ export function DashboardLayout({
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
-                  <AppIcon icon="solar:user-linear" size="sm" className="mr-2" />
+                  <AppIcon icon="withicons-suite:user" size="sm" className="mr-2" />
                   Profile
                 </DropdownMenuItem>
                 {onSignOut ? (
                   <DropdownMenuItem onClick={onSignOut}>
                     <AppIcon
-                      icon="solar:logout-2-linear"
+                      icon="withicons-suite:log-out"
                       size="sm"
                       className="mr-2"
                     />

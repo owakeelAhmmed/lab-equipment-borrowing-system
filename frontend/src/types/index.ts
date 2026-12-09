@@ -15,6 +15,18 @@ export interface ApiErrorResponse {
 
 export type ApiResponse<T> = ApiSuccessResponse<T> | ApiErrorResponse;
 
+export type UserRole = "STUDENT" | "STAFF" | "ADMIN";
+
+export interface AuthenticatedUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  studentId?: string | null;
+  department?: string | null;
+  isActive: boolean;
+}
+
 export interface HealthCheckResponse {
   status: "ok";
   service: string;

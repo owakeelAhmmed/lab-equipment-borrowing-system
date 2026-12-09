@@ -35,7 +35,7 @@ export function PaginationControls({
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          <AppIcon icon="solar:alt-arrow-left-linear" size="sm" className="mr-1" />
+          <AppIcon icon="withicons-suite:chevron-left" size="sm" className="mr-1" />
           Previous
         </Button>
         <Button
@@ -47,7 +47,7 @@ export function PaginationControls({
           onClick={() => onPageChange(page + 1)}
         >
           Next
-          <AppIcon icon="solar:alt-arrow-right-linear" size="sm" className="ml-1" />
+          <AppIcon icon="withicons-suite:chevron-right" size="sm" className="ml-1" />
         </Button>
       </div>
     </div>

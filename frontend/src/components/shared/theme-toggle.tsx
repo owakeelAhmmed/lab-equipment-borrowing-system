@@ -26,27 +26,27 @@ export function ThemeToggle() {
         }
       >
         <AppIcon
-          icon="solar:sun-linear"
+          icon="withicons-suite:sun"
           size="md"
           className="rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0"
         />
         <AppIcon
-          icon="solar:moon-linear"
+          icon="withicons-suite:moon"
           size="md"
           className="absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100"
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="rounded-[var(--radius)]">
         <DropdownMenuItem onClick={() => setTheme("light")}>
-          <AppIcon icon="solar:sun-linear" size="sm" className="mr-2" />
+          <AppIcon icon="withicons-suite:sun" size="sm" className="mr-2" />
           Light
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
-          <AppIcon icon="solar:moon-linear" size="sm" className="mr-2" />
+          <AppIcon icon="withicons-suite:moon" size="sm" className="mr-2" />
           Dark
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
-          <AppIcon icon="solar:monitor-linear" size="sm" className="mr-2" />
+          <AppIcon icon="withicons-suite:monitor" size="sm" className="mr-2" />
           System
         </DropdownMenuItem>
       </DropdownMenuContent>
