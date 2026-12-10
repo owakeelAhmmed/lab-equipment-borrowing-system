@@ -15,9 +15,17 @@ export function createApp(): Express {
   app.use(securityHeaders);
   app.use(requestLogger);
 
+  const allowedOrigins = Array.from(
+    new Set([
+      env.FRONTEND_URL,
+      "https://labtrack.sardarit.cloud",
+      "http://localhost:3000",
+    ]),
+  );
+
   app.use(
     cors({
-      origin: env.FRONTEND_URL,
+      origin: allowedOrigins,
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
