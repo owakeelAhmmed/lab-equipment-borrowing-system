@@ -30,7 +30,10 @@ function formatActivityDate(isoDate: string): string {
   }).format(date);
 }
 
-function formatActionLabel(action: string): string {
+function formatActionLabel(action?: string | null): string {
+  if (!action) {
+    return "Activity";
+  }
   return action
     .replaceAll("_", " ")
     .toLowerCase()

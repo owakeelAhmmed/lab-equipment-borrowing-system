@@ -14,6 +14,7 @@ export const borrowingRouter = Router();
 borrowingRouter.post(
   "/",
   requireAuth,
+  requireRole(Role.STUDENT),
   validateBody(createBorrowRequestSchema),
   (req, res, next) => borrowingController.submitRequest(req, res, next),
 );
