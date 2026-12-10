@@ -25,6 +25,16 @@ export function EquipmentCard({ item }: EquipmentCardProps) {
     <Card className="flex h-full min-w-0 flex-col justify-between">
       <div className="space-y-3">
         <CardHeader className="space-y-2 pb-0">
+          {item.imageUrl ? (
+            <div className="aspect-video w-full overflow-hidden rounded-[var(--radius)] border border-border bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.imageUrl}
+                alt={item.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ) : null}
           <div className="flex items-start justify-between gap-2">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius)] bg-accent text-primary dark:text-brand-mint">
               <AppIcon icon="withicons-suite:test-tube" size="lg" />

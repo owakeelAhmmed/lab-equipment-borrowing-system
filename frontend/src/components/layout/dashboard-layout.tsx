@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -20,7 +21,7 @@ import {
 } from "@/config/navigation.config";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 interface DashboardLayoutProps {
@@ -78,6 +79,7 @@ export function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navItems = getNavigationForRole(role);
   const initials = userName
@@ -88,9 +90,9 @@ export function DashboardLayout({
     .toUpperCase();
 
   return (
-    <div className="flex min-h-screen w-full bg-background text-foreground">
+    <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+      <aside className="hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar lg:flex">
         <div className="flex h-[var(--header-height)] items-center gap-2.5 border-b border-sidebar-border px-5">
           <AppIcon
             icon="withicons-suite:test-tube"
@@ -105,7 +107,7 @@ export function DashboardLayout({
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Header */}
         <header className="sticky top-0 z-30 flex h-[var(--header-height)] items-center justify-between gap-4 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -173,21 +175,23 @@ export function DashboardLayout({
                 align="end"
                 className="w-56 rounded-[var(--radius)]"
               >
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-0.5">
-                    <p className="truncate text-sm font-bold">{userName}</p>
-                    {userEmail ? (
-                      <p className="truncate text-xs text-muted-foreground">
-                        {userEmail}
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-0.5">
+                      <p className="truncate text-sm font-bold">{userName}</p>
+                      {userEmail ? (
+                        <p className="truncate text-xs text-muted-foreground">
+                          {userEmail}
+                        </p>
+                      ) : null}
+                      <p className="text-[11px] font-medium text-muted-foreground">
+                        Role: {role}
                       </p>
-                    ) : null}
-                    <p className="text-[11px] font-medium text-muted-foreground">
-                      Role: {role}
-                    </p>
-                  </div>
-                </DropdownMenuLabel>
+                    </div>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
                   <AppIcon icon="withicons-suite:user" size="sm" className="mr-2" />
                   Profile
                 </DropdownMenuItem>
@@ -207,7 +211,7 @@ export function DashboardLayout({
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );

@@ -1,51 +1,50 @@
-"use client";
-
-import { ProtectedRoute } from "@/components/auth/protected-route";
-import { DashboardLayout } from "@/components/layout/dashboard-layout";
-import { useAuth } from "@/providers/auth-provider";
-import { usePathname, useRouter } from "next/navigation";
+import { DashboardClientShell } from "@/components/layout/dashboard-client-shell";
+import { publicEnv } from "@/lib/env";
+import type { ApiResponse, AuthenticatedUser } from "@/types";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-function getBreadcrumb(pathname: string): string {
-  if (pathname === "/dashboard") return "Dashboard";
-  const segment = pathname.replace(/^\/dashboard\//, "").split("/")[0] || "";
-  if (!segment) return "Dashboard";
-  return segment.charAt(0).toUpperCase() + segment.slice(1);
-}
-
-function DashboardShell({ children }: { children: ReactNode }) {
-  const { user, signOut } = useAuth();
-  const pathname = usePathname();
-  const router = useRouter();
-
-  if (!user) {
-    return null;
-  }
-
-  return (
-    <DashboardLayout
-      role={user.role}
-      userName={user.name}
-      userEmail={user.email}
-      breadcrumb={getBreadcrumb(pathname)}
-      onSignOut={async () => {
-        await signOut();
-        router.replace("/login");
-      }}
-    >
-      {children}
-    </DashboardLayout>
-  );
-}
-
-export default function ProtectedDashboardLayout({
+export default async function ProtectedDashboardLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+  const cookieStore = await cookies();
+  const cookieHeader = cookieStore
+    .getAll()
+    .map((c) => `${c.name}=${c.value}`)
+    .join("; ");
+
+  if (!cookieHeader) {
+    redirect("/login");
+  }
+
+  let initialUser: AuthenticatedUser | null = null;
+
+  try {
+    const res = await fetch(`${publicEnv.apiBaseUrl}/api/users/me`, {
+      headers: { cookie: cookieHeader },
+      cache: "no-store",
+    });
+
+    if (res.status === 401) {
+      redirect("/login");
+    }
+
+    if (res.ok) {
+      const json = (await res.json()) as ApiResponse<AuthenticatedUser>;
+      if (json.success) {
+        initialUser = json.data;
+      }
+    }
+  } catch {
+    // Temporary network error: fall back to client-side ProtectedRoute retry/error handling
+  }
+
   return (
-    <ProtectedRoute>
-      <DashboardShell>{children}</DashboardShell>
-    </ProtectedRoute>
+    <DashboardClientShell initialUser={initialUser}>
+      {children}
+    </DashboardClientShell>
   );
 }

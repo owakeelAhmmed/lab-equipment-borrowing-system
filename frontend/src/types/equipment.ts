@@ -25,6 +25,7 @@ export interface EquipmentItem {
   availableQuantity: number;
   status: EquipmentStatus;
   location?: string | null;
+  imageUrl?: string | null;
   createdAt: string;
   updatedAt: string;
   _count?: {
