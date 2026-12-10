@@ -18,8 +18,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ApiClientError } from "@/lib/api-client";
+import { listMyBorrowRequests } from "@/lib/borrowing-api";
 import { deleteEquipment, getEquipmentById } from "@/lib/equipment-api";
 import { useAuth } from "@/providers/auth-provider";
+import type { BorrowRequestStatus } from "@/types/dashboard";
 import type { EquipmentItem } from "@/types/equipment";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -59,6 +61,9 @@ export default function EquipmentDetailsPage() {
   const [notFound, setNotFound] = useState(!equipmentId);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [activeRequestStatus, setActiveRequestStatus] =
+    useState<BorrowRequestStatus | null>(null);
+  const [checkingActiveRequest, setCheckingActiveRequest] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const handleDelete = async () => {
@@ -103,6 +108,29 @@ export default function EquipmentDetailsPage() {
         setItem(data);
         setError(null);
         setNotFound(false);
+
+        if (isStudent) {
+          setCheckingActiveRequest(true);
+          try {
+            const myReqs = await listMyBorrowRequests({
+              equipmentId,
+              page: 1,
+              limit: 10,
+            });
+            if (!active) return;
+            const activeReq = myReqs.items.find(
+              (r) =>
+                r.status === "PENDING" ||
+                r.status === "APPROVED" ||
+                r.status === "ISSUED",
+            );
+            setActiveRequestStatus(activeReq ? activeReq.status : null);
+          } catch {
+            if (active) setActiveRequestStatus(null);
+          } finally {
+            if (active) setCheckingActiveRequest(false);
+          }
+        }
       } catch (err) {
         if (!active) return;
         if (err instanceof ApiClientError && err.status === 404) {
@@ -124,7 +152,7 @@ export default function EquipmentDetailsPage() {
     return () => {
       active = false;
     };
-  }, [equipmentId, refreshKey]);
+  }, [equipmentId, isStudent, refreshKey]);
 
   const isBorrowable = Boolean(
     item && item.status === "AVAILABLE" && item.availableQuantity > 0,
@@ -327,7 +355,24 @@ export default function EquipmentDetailsPage() {
                 ) : null}
 
                 {isStudent ? (
-                  isBorrowable ? (
+                  activeRequestStatus ? (
+                    <div className="space-y-2">
+                      <Button
+                        type="button"
+                        disabled
+                        className="h-10 w-full rounded-[var(--radius)] text-sm font-bold"
+                      >
+                        Request to Borrow
+                      </Button>
+                      <p className="text-xs text-muted-foreground">
+                        {activeRequestStatus === "PENDING"
+                          ? "Your request is awaiting approval."
+                          : activeRequestStatus === "APPROVED"
+                            ? "Your request has been approved."
+                            : "This equipment is currently issued to you."}
+                      </p>
+                    </div>
+                  ) : isBorrowable && !checkingActiveRequest ? (
                     <Button
                       render={
                         <Link
@@ -350,13 +395,17 @@ export default function EquipmentDetailsPage() {
                         disabled
                         className="h-10 w-full rounded-[var(--radius)] text-sm font-bold"
                       >
-                        Request to Borrow
+                        {checkingActiveRequest
+                          ? "Checking request status..."
+                          : "Request to Borrow"}
                       </Button>
-                      <p className="text-xs text-muted-foreground">
-                        {item.status !== "AVAILABLE"
-                          ? `This item is currently marked as ${item.status.toLowerCase()} and cannot be requested.`
-                          : "All units are currently checked out. Please check back later."}
-                      </p>
+                      {!checkingActiveRequest ? (
+                        <p className="text-xs text-muted-foreground">
+                          {item.status !== "AVAILABLE"
+                            ? `This item is currently marked as ${item.status.toLowerCase()} and cannot be requested.`
+                            : "All units are currently checked out. Please check back later."}
+                        </p>
+                      ) : null}
                     </div>
                   )
                 ) : (
