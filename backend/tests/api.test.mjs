@@ -13,6 +13,7 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL ?? "" 
 const prisma = new PrismaClient({ adapter });
 
 let serverProc;
+let serverLogs = "";
 const runId = Date.now();
 const studentEmail = `test-student-${runId}@example.com`;
 const staffEmail = `test-staff-${runId}@example.com`;
@@ -51,7 +52,7 @@ async function signUpAndSignIn(name, email) {
   });
   if (signUp.status !== 200) {
     const errBody = await signUp.text();
-    assert.fail(`Sign-up failed with ${signUp.status}: ${errBody}`);
+    assert.fail(`Sign-up failed with ${signUp.status}: ${errBody}\nServer logs:\n${serverLogs}`);
   }
 
   const signIn = await fetch(`${BASE_URL}/api/auth/sign-in/email`, {
@@ -69,6 +70,12 @@ describe("Backend API Integration Tests", () => {
   before(async () => {
     serverProc = spawn("node", ["dist/server.js"], {
       stdio: ["ignore", "pipe", "pipe"],
+    });
+    serverProc.stdout.on("data", (c) => {
+      serverLogs += c.toString();
+    });
+    serverProc.stderr.on("data", (c) => {
+      serverLogs += c.toString();
     });
     await waitForServer(serverProc, "Server listening on http://localhost:5000");
 
