@@ -57,6 +57,11 @@ export const staffNavigation: NavItem[] = [
 export const adminNavigation: NavItem[] = [
   ...staffNavigation,
   {
+    title: "Categories",
+    href: "/dashboard/categories",
+    icon: "withicons-suite:folder",
+  },
+  {
     title: "Users & Roles",
     href: "/dashboard/users",
     icon: "withicons-suite:users-round",

@@ -10,6 +10,36 @@ export function listCategories(): Promise<EquipmentCategory[]> {
   return apiFetch<EquipmentCategory[]>("/api/categories");
 }
 
+export interface SaveCategoryPayload {
+  name: string;
+  description?: string;
+}
+
+export function createCategory(
+  payload: SaveCategoryPayload,
+): Promise<EquipmentCategory> {
+  return apiFetch<EquipmentCategory>("/api/categories", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateCategory(
+  id: string,
+  payload: Partial<SaveCategoryPayload>,
+): Promise<EquipmentCategory> {
+  return apiFetch<EquipmentCategory>(`/api/categories/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteCategory(id: string): Promise<{ id: string }> {
+  return apiFetch<{ id: string }>(`/api/categories/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
 export function listEquipment(
   params: EquipmentListParams = {},
 ): Promise<PaginatedResponse<EquipmentItem>> {
