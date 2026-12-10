@@ -45,6 +45,7 @@ function waitForServer(proc, pattern, timeoutMs = 15000) {
 describe("Authentication & Authorization Tests", () => {
   before(async () => {
     serverProc = spawn("node", ["dist/server.js"], {
+      env: { ...process.env },
       stdio: ["ignore", "pipe", "pipe"],
     });
     await waitForServer(serverProc, "Server listening on http://localhost:5000");
