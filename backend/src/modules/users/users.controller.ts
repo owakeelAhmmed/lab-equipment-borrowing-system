@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { sendSuccess } from "../../utils/api-response.js";
 import { usersService } from "./users.service.js";
 import type {
+  CreateUserInput,
   UpdateOwnProfileInput,
   UpdateUserInput,
 } from "./users.validation.js";
@@ -9,6 +10,15 @@ import type {
 export class UsersController {
   getMe(req: Request, res: Response): void {
     sendSuccess(res, req.user);
+  }
+
+  getUploadSignature(_req: Request, res: Response, next: NextFunction): void {
+    try {
+      const signature = usersService.getUploadSignature();
+      sendSuccess(res, signature, 200, "Upload signature generated.");
+    } catch (error) {
+      next(error);
+    }
   }
 
   async updateMe(
@@ -22,6 +32,21 @@ export class UsersController {
         req.body as UpdateOwnProfileInput,
       );
       sendSuccess(res, updated, 200, "Profile updated.");
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async createUser(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const created = await usersService.createUser(
+        req.body as CreateUserInput,
+      );
+      sendSuccess(res, created, 201, "User created.");
     } catch (error) {
       next(error);
     }

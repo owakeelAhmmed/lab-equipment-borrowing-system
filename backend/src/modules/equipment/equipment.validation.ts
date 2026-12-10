@@ -33,7 +33,13 @@ export const createEquipmentSchema = z.object({
   availableQuantity: z.number().int().min(0).optional(),
   status: z.nativeEnum(EquipmentStatus).optional(),
   location: z.string().trim().max(150).optional(),
+  brand: z.string().trim().max(100).nullable().optional(),
+  model: z.string().trim().max(100).nullable().optional(),
+  serialNumber: z.string().trim().max(100).nullable().optional(),
+  purchaseDate: z.string().datetime().nullable().optional(),
+  purchasePrice: z.number().nonnegative().nullable().optional(),
   imageUrl: z.string().trim().url().max(500).nullable().optional(),
+  imagePublicId: z.string().trim().max(300).nullable().optional(),
 });
 
 export const updateEquipmentSchema = createEquipmentSchema.partial();

@@ -27,6 +27,8 @@ export async function requireAuth(
         name: true,
         email: true,
         role: true,
+        image: true,
+        imagePublicId: true,
         studentId: true,
         department: true,
         isActive: true,

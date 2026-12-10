@@ -158,6 +158,19 @@ export class EquipmentController {
       next(error);
     }
   }
+
+  async getUploadSignature(
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const signature = equipmentService.getUploadSignature();
+      sendSuccess(res, signature, 200, "Upload signature generated.");
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const equipmentController = new EquipmentController();

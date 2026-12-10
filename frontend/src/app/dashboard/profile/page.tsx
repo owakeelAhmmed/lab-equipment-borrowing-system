@@ -15,19 +15,104 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ApiClientError, apiFetch } from "@/lib/api-client";
+import { uploadProfileImageToCloudinary } from "@/lib/users-api";
 import { useAuth } from "@/providers/auth-provider";
 import type { AuthenticatedUser } from "@/types";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+function getInitials(name?: string | null): string {
+  if (!name) return "U";
+  const parts = name.trim().split(/\s+/).slice(0, 2);
+  return parts.map((p) => p[0]?.toUpperCase() ?? "").join("") || "U";
+}
 
 export default function ProfilePage() {
   const { user, isLoading, refreshSession } = useAuth();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [department, setDepartment] = useState("");
   const [studentId, setStudentId] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const isStudent = user?.role === "STUDENT";
+
+  const handlePhotoSelect = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError(null);
+    setSuccessMessage(null);
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      setError("Please select a JPEG, PNG, or WebP image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError("Profile image must be 5 MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+
+    setUploadingPhoto(true);
+    setUploadProgress(0);
+    try {
+      const uploaded = await uploadProfileImageToCloudinary(file, (pct) =>
+        setUploadProgress(pct),
+      );
+      await apiFetch<AuthenticatedUser>("/api/users/me", {
+        method: "PATCH",
+        body: JSON.stringify({
+          image: uploaded.secureUrl,
+          imagePublicId: uploaded.publicId,
+        }),
+      });
+      await refreshSession();
+      setSuccessMessage("Profile photo updated successfully.");
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Failed to update profile photo.",
+      );
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    setError(null);
+    setSuccessMessage(null);
+    setUploadingPhoto(true);
+    try {
+      await apiFetch<AuthenticatedUser>("/api/users/me", {
+        method: "PATCH",
+        body: JSON.stringify({ image: null, imagePublicId: null }),
+      });
+      await refreshSession();
+      setSuccessMessage("Profile photo removed.");
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Failed to remove profile photo.",
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const startEditing = () => {
     setSuccessMessage(null);
@@ -131,6 +216,64 @@ export default function ProfilePage() {
 
       <Card className="max-w-2xl">
         <CardHeader>
+          <CardTitle className="text-lg font-bold">Profile Photo</CardTitle>
+          <CardDescription>
+            Upload a JPEG, PNG, or WebP image (max 5 MB).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-4">
+          {user.image ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={user.image}
+              alt={user.name}
+              className="h-16 w-16 rounded-full border border-border object-cover"
+            />
+          ) : (
+            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-border bg-primary/10 text-lg font-bold text-primary">
+              {getInitials(user.name)}
+            </div>
+          )}
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handlePhotoSelect}
+            className="hidden"
+          />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={uploadingPhoto}
+              onClick={() => fileInputRef.current?.click()}
+              className="rounded-[var(--radius)]"
+            >
+              {uploadingPhoto
+                ? `Uploading (${uploadProgress}%)...`
+                : user.image
+                  ? "Change Photo"
+                  : "Upload Photo"}
+            </Button>
+            {user.image ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={uploadingPhoto}
+                onClick={handleRemovePhoto}
+                className="rounded-[var(--radius)]"
+              >
+                Remove Photo
+              </Button>
+            ) : null}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="max-w-2xl">
+        <CardHeader>
           <CardTitle className="text-lg font-bold">Account Details</CardTitle>
           <CardDescription>
             Role and account status are managed by system administrators.
@@ -161,16 +304,18 @@ export default function ProfilePage() {
                 />
               </FormField>
 
-              <FormField id="profile-student-id" label="Student ID">
-                <Input
-                  id="profile-student-id"
-                  value={studentId}
-                  onChange={(e) => setStudentId(e.target.value)}
-                  placeholder="e.g., 2023-1-60-001"
-                  className="h-10 rounded-[var(--radius)]"
-                  disabled={saving}
-                />
-              </FormField>
+              {isStudent ? (
+                <FormField id="profile-student-id" label="Student ID">
+                  <Input
+                    id="profile-student-id"
+                    value={studentId}
+                    onChange={(e) => setStudentId(e.target.value)}
+                    placeholder="e.g., 2023-1-60-001"
+                    className="h-10 rounded-[var(--radius)]"
+                    disabled={saving}
+                  />
+                </FormField>
+              ) : null}
 
               <div className="flex flex-wrap items-center gap-2 pt-2">
                 <Button
@@ -219,12 +364,14 @@ export default function ProfilePage() {
                   {user.department || "Not specified"}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Student ID</dt>
-                <dd className="mt-1 text-sm">
-                  {user.studentId || "Not specified"}
-                </dd>
-              </div>
+              {isStudent ? (
+                <div>
+                  <dt className="text-xs text-muted-foreground">Student ID</dt>
+                  <dd className="mt-1 text-sm">
+                    {user.studentId || "Not specified"}
+                  </dd>
+                </div>
+              ) : null}
             </dl>
           )}
         </CardContent>

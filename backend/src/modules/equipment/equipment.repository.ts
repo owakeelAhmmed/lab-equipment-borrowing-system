@@ -63,6 +63,7 @@ export class EquipmentRepository {
             OR: [
               { name: { contains: search, mode: "insensitive" } },
               { code: { contains: search, mode: "insensitive" } },
+              { serialNumber: { contains: search, mode: "insensitive" } },
               { description: { contains: search, mode: "insensitive" } },
             ],
           }
@@ -145,6 +146,19 @@ export class EquipmentRepository {
       where: { id: equipmentId },
       data: {
         availableQuantity: { increment: quantity },
+      },
+    });
+  }
+
+  async countByImagePublicId(
+    imagePublicId: string,
+    excludeId?: string,
+    db: DbClient = prisma,
+  ) {
+    return db.equipment.count({
+      where: {
+        imagePublicId,
+        ...(excludeId ? { id: { not: excludeId } } : {}),
       },
     });
   }

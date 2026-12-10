@@ -23,6 +23,13 @@ equipmentRouter.get("/:id", requireAuth, (req, res, next) =>
 );
 
 equipmentRouter.post(
+  "/upload-signature",
+  requireAuth,
+  requireRole(Role.STAFF, Role.ADMIN),
+  (req, res, next) => equipmentController.getUploadSignature(req, res, next),
+);
+
+equipmentRouter.post(
   "/",
   requireAuth,
   requireRole(Role.STAFF, Role.ADMIN),

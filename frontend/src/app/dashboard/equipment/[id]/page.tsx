@@ -18,11 +18,21 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ApiClientError } from "@/lib/api-client";
-import { getEquipmentById } from "@/lib/equipment-api";
+import { deleteEquipment, getEquipmentById } from "@/lib/equipment-api";
+import { useAuth } from "@/providers/auth-provider";
 import type { EquipmentItem } from "@/types/equipment";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+
+function formatCurrencyBDT(amount: string | number): string {
+  const num = typeof amount === "string" ? Number.parseFloat(amount) : amount;
+  if (Number.isNaN(num)) return String(amount);
+  return new Intl.NumberFormat("en-BD", {
+    style: "currency",
+    currency: "BDT",
+  }).format(num);
+}
 
 function formatDate(isoDate: string): string {
   const date = new Date(isoDate);
@@ -38,13 +48,40 @@ function formatDate(isoDate: string): string {
 
 export default function EquipmentDetailsPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
+  const isStudent = user?.role === "STUDENT";
   const equipmentId = typeof params?.id === "string" ? params.id : "";
 
   const [item, setItem] = useState<EquipmentItem | null>(null);
   const [loading, setLoading] = useState(Boolean(equipmentId));
   const [notFound, setNotFound] = useState(!equipmentId);
   const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleDelete = async () => {
+    if (!item || !isAdmin || deleting) return;
+    if (
+      !window.confirm(
+        `Delete "${item.name}" (${item.code})? This action cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteEquipment(item.id);
+      router.push("/dashboard/equipment");
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to delete equipment.",
+      );
+      setDeleting(false);
+    }
+  };
 
   const handleRetry = useCallback(() => {
     setLoading(true);
@@ -145,6 +182,30 @@ export default function EquipmentDetailsPage() {
                 >
                   {item.category.name}
                 </Badge>
+                {isAdmin ? (
+                  <>
+                    <Link href={`/dashboard/equipment/${item.id}/edit`}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="rounded-[var(--radius)]"
+                      >
+                        Edit
+                      </Button>
+                    </Link>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      disabled={deleting}
+                      onClick={handleDelete}
+                      className="rounded-[var(--radius)]"
+                    >
+                      {deleting ? "Deleting..." : "Delete"}
+                    </Button>
+                  </>
+                ) : null}
               </div>
             }
           />
@@ -161,6 +222,17 @@ export default function EquipmentDetailsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
+                {item.imageUrl ? (
+                  <div className="overflow-hidden rounded-[var(--radius)] border border-border bg-muted/20">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="h-64 w-full object-cover"
+                    />
+                  </div>
+                ) : null}
+
                 <div className="space-y-1.5">
                   <h3 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                     Description
@@ -194,6 +266,18 @@ export default function EquipmentDetailsPage() {
                       {item.location || "Main Laboratory"}
                     </dd>
                   </div>
+
+                  {item.purchasePrice !== undefined &&
+                  item.purchasePrice !== null ? (
+                    <div className="rounded-[var(--radius)] border border-border bg-muted/30 p-3">
+                      <dt className="text-xs text-muted-foreground">
+                        Purchase Price
+                      </dt>
+                      <dd className="mt-1 truncate text-sm font-bold text-foreground">
+                        {formatCurrencyBDT(item.purchasePrice)}
+                      </dd>
+                    </div>
+                  ) : null}
 
                   <div className="rounded-[var(--radius)] border border-border bg-muted/30 p-3">
                     <dt className="text-xs text-muted-foreground">
@@ -242,37 +326,43 @@ export default function EquipmentDetailsPage() {
                   </p>
                 ) : null}
 
-                {isBorrowable ? (
-                  <Button
-                    render={
-                      <Link
-                        href={`/dashboard/requests?equipmentId=${encodeURIComponent(item.id)}`}
-                      />
-                    }
-                    className="h-10 w-full rounded-[var(--radius)] text-sm font-bold"
-                  >
-                    <AppIcon
-                      icon="withicons-suite:clipboard-list"
-                      size="sm"
-                      className="mr-1.5"
-                    />
-                    Request to Borrow
-                  </Button>
-                ) : (
-                  <div className="space-y-2">
+                {isStudent ? (
+                  isBorrowable ? (
                     <Button
-                      type="button"
-                      disabled
+                      render={
+                        <Link
+                          href={`/dashboard/requests?equipmentId=${encodeURIComponent(item.id)}`}
+                        />
+                      }
                       className="h-10 w-full rounded-[var(--radius)] text-sm font-bold"
                     >
+                      <AppIcon
+                        icon="withicons-suite:clipboard-list"
+                        size="sm"
+                        className="mr-1.5"
+                      />
                       Request to Borrow
                     </Button>
-                    <p className="text-xs text-muted-foreground">
-                      {item.status !== "AVAILABLE"
-                        ? `This item is currently marked as ${item.status.toLowerCase()} and cannot be requested.`
-                        : "All units are currently checked out. Please check back later."}
-                    </p>
-                  </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <Button
+                        type="button"
+                        disabled
+                        className="h-10 w-full rounded-[var(--radius)] text-sm font-bold"
+                      >
+                        Request to Borrow
+                      </Button>
+                      <p className="text-xs text-muted-foreground">
+                        {item.status !== "AVAILABLE"
+                          ? `This item is currently marked as ${item.status.toLowerCase()} and cannot be requested.`
+                          : "All units are currently checked out. Please check back later."}
+                      </p>
+                    </div>
+                  )
+                ) : (
+                  <p className="rounded-[var(--radius)] border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+                    Only student accounts can submit borrowing requests.
+                  </p>
                 )}
               </CardContent>
             </Card>

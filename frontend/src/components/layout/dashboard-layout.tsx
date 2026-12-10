@@ -22,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/providers/auth-provider";
 import { useState, type ReactNode } from "react";
 
 interface DashboardLayoutProps {
@@ -80,6 +81,7 @@ export function DashboardLayout({
 }: DashboardLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navItems = getNavigationForRole(role);
   const initials = userName
@@ -163,9 +165,18 @@ export function DashboardLayout({
                 }
               >
                 <Avatar className="size-6">
-                  <AvatarFallback className="bg-accent text-xs font-bold text-accent-foreground">
-                    {initials || "U"}
-                  </AvatarFallback>
+                  {user?.image ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={user.image}
+                      alt={user.name || "User"}
+                      className="size-full rounded-full object-cover"
+                    />
+                  ) : (
+                    <AvatarFallback className="bg-accent text-xs font-bold text-accent-foreground">
+                      {initials || "U"}
+                    </AvatarFallback>
+                  )}
                 </Avatar>
                 <span className="hidden max-w-[120px] truncate text-sm sm:inline">
                   {userName}
