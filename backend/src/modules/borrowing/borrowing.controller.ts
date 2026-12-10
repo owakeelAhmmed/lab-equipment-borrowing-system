@@ -30,6 +30,7 @@ export class BorrowingController {
     next: NextFunction,
   ): Promise<void> {
     try {
+
       const query = res.locals.validatedQuery as ListBorrowQuery;
       const result = await borrowingService.listMyRequests(req.user!.id, query);
       sendSuccess(res, result);
@@ -110,6 +111,7 @@ export class BorrowingController {
     next: NextFunction,
   ): Promise<void> {
     try {
+      
       const updated = await borrowingService.cancelRequest(
         String(req.params.id),
         req.user!.id,
