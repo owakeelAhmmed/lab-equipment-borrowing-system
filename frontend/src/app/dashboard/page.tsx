@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { StaffDashboard } from "@/components/dashboard/staff-dashboard";
 import { StudentDashboard } from "@/components/dashboard/student-dashboard";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -36,7 +37,11 @@ export default function DashboardEntryPage() {
     return <StudentDashboard />;
   }
 
-  if (user.role === "STAFF" || user.role === "ADMIN") {
+  if (user.role === "ADMIN") {
+    return <AdminDashboard />;
+  }
+
+  if (user.role === "STAFF") {
     return <StaffDashboard />;
   }
 
