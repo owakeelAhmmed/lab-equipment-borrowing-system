@@ -49,7 +49,10 @@ async function signUpAndSignIn(name, email) {
     headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
     body: JSON.stringify({ name, email, password }),
   });
-  assert.equal(signUp.status, 200);
+  if (signUp.status !== 200) {
+    const errBody = await signUp.text();
+    assert.fail(`Sign-up failed with ${signUp.status}: ${errBody}`);
+  }
 
   const signIn = await fetch(`${BASE_URL}/api/auth/sign-in/email`, {
     method: "POST",
