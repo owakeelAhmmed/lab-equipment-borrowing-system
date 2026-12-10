@@ -43,6 +43,7 @@ model User {
   email         String
   emailVerified Boolean   @default(false)
   image         String?
+  imagePublicId String?
   role          Role      @default(STUDENT)
   studentId     String?   @unique
   department    String?

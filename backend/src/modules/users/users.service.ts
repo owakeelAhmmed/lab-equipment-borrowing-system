@@ -1,5 +1,10 @@
 import { Role } from "../../generated/prisma/client.js";
 import { auth } from "../../lib/auth.js";
+import {
+  deleteCloudinaryImage,
+  generateProfileUploadSignature,
+  isCloudinaryConfigured,
+} from "../../lib/cloudinary.js";
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../middleware/error-handler.js";
 import type { AuthenticatedUser } from "../../types/express.js";
@@ -77,7 +82,41 @@ export class UsersService {
   }
 
   async updateOwnProfile(id: string, data: UpdateOwnProfileInput) {
-    return usersRepository.updateById(id, data);
+    const existing = await prisma.user.findUnique({
+      where: { id },
+      select: { imagePublicId: true },
+    });
+
+    const updated = await usersRepository.updateById(id, data);
+
+    const oldPublicId = existing?.imagePublicId;
+    const imageReplacedOrCleared =
+      oldPublicId &&
+      ((data.imagePublicId !== undefined &&
+        data.imagePublicId !== oldPublicId) ||
+        data.image === null);
+
+    if (imageReplacedOrCleared) {
+      const refs = await prisma.user.count({
+        where: { imagePublicId: oldPublicId, id: { not: id } },
+      });
+      if (refs === 0) {
+        await deleteCloudinaryImage(oldPublicId);
+      }
+    }
+
+    return updated;
+  }
+
+  getUploadSignature() {
+    if (!isCloudinaryConfigured()) {
+      throw new AppError(
+        "Cloudinary image upload is not configured on the server.",
+        503,
+        "CLOUDINARY_NOT_CONFIGURED",
+      );
+    }
+    return generateProfileUploadSignature();
   }
 
   async updateUser(id: string, data: UpdateUserInput) {

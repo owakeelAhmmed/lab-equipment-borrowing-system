@@ -22,6 +22,8 @@ export interface AuthenticatedUser {
   name: string;
   email: string;
   role: UserRole;
+  image?: string | null;
+  imagePublicId?: string | null;
   studentId?: string | null;
   department?: string | null;
   isActive: boolean;

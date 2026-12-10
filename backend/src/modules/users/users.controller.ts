@@ -12,6 +12,15 @@ export class UsersController {
     sendSuccess(res, req.user);
   }
 
+  getUploadSignature(_req: Request, res: Response, next: NextFunction): void {
+    try {
+      const signature = usersService.getUploadSignature();
+      sendSuccess(res, signature, 200, "Upload signature generated.");
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async updateMe(
     req: Request,
     res: Response,

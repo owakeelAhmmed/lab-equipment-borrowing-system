@@ -2,6 +2,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { env } from "../config/env.js";
 
 const EQUIPMENT_UPLOAD_FOLDER = "labtrack/equipment";
+const PROFILE_UPLOAD_FOLDER = "labtrack/profiles";
 
 export function isCloudinaryConfigured(): boolean {
   return Boolean(
@@ -35,11 +36,19 @@ export interface CloudinaryUploadSignature {
 }
 
 export function generateEquipmentUploadSignature(): CloudinaryUploadSignature {
+  return generateSignedUploadForFolder(EQUIPMENT_UPLOAD_FOLDER);
+}
+
+export function generateProfileUploadSignature(): CloudinaryUploadSignature {
+  return generateSignedUploadForFolder(PROFILE_UPLOAD_FOLDER);
+}
+
+function generateSignedUploadForFolder(folder: string): CloudinaryUploadSignature {
   configureCloudinary();
 
   const timestamp = Math.round(Date.now() / 1000);
   const paramsToSign = {
-    folder: EQUIPMENT_UPLOAD_FOLDER,
+    folder,
     timestamp,
   };
 
@@ -53,7 +62,7 @@ export function generateEquipmentUploadSignature(): CloudinaryUploadSignature {
     timestamp,
     cloudName: env.CLOUDINARY_CLOUD_NAME!,
     apiKey: env.CLOUDINARY_API_KEY!,
-    folder: EQUIPMENT_UPLOAD_FOLDER,
+    folder,
   };
 }
 

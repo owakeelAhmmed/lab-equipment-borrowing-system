@@ -6,6 +6,8 @@ export const updateOwnProfileSchema = z
     name: z.string().trim().min(2).max(120).optional(),
     department: z.string().trim().max(120).nullable().optional(),
     studentId: z.string().trim().max(60).nullable().optional(),
+    image: z.string().trim().url().max(500).nullable().optional(),
+    imagePublicId: z.string().trim().max(300).nullable().optional(),
   })
   .strict();
 

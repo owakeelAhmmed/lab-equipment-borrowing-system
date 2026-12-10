@@ -23,6 +23,10 @@ usersRouter.get("/me", requireAuth, (req, res) =>
   usersController.getMe(req, res),
 );
 
+usersRouter.post("/me/upload-signature", requireAuth, (req, res, next) =>
+  usersController.getUploadSignature(req, res, next),
+);
+
 usersRouter.patch(
   "/me",
   requireAuth,
