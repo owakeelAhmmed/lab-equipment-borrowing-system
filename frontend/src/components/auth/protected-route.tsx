@@ -88,8 +88,47 @@ export function ProtectedRoute({
     );
   }
 
+  if (authError && !isAccountInactive) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-4 sm:p-6">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg font-bold">
+              <AppIcon icon="withicons-suite:alert-circle" size="lg" />
+              Session Verification Error
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Alert variant="destructive">
+              <AppIcon icon="withicons-suite:alert-circle" size="sm" />
+              <AlertTitle>Unable to verify session</AlertTitle>
+              <AlertDescription>{authError}</AlertDescription>
+            </Alert>
+            <Button
+              type="button"
+              className="h-10 w-full rounded-[var(--radius)]"
+              onClick={() => router.replace("/login")}
+            >
+              Return to Sign In
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   if (!isAuthenticated || !user) {
-    return null;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-6">
+        <div className="w-full max-w-md space-y-4">
+          <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <AppIcon icon="withicons-suite:test-tube" size="md" />
+            <span>Redirecting to sign in...</span>
+          </div>
+          <LoadingState rows={2} />
+        </div>
+      </div>
+    );
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
