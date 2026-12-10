@@ -94,6 +94,7 @@ async function createAndIssue(quantity) {
 describe("Equipment Returns & Overdue Management Tests", () => {
   before(async () => {
     serverProc = spawn("node", ["dist/server.js"], {
+      env: { ...process.env },
       stdio: ["ignore", "pipe", "pipe"],
     });
     await waitForServer(serverProc, "Server listening on http://localhost:5000");

@@ -60,6 +60,7 @@ async function signUpAndSignIn(name, email) {
 describe("Dashboard & Reports Tests", () => {
   before(async () => {
     serverProc = spawn("node", ["dist/server.js"], {
+      env: { ...process.env },
       stdio: ["ignore", "pipe", "pipe"],
     });
     await waitForServer(serverProc, "Server listening on http://localhost:5000");

@@ -69,6 +69,7 @@ async function signUpAndSignIn(name, email) {
 describe("Backend API Integration Tests", () => {
   before(async () => {
     serverProc = spawn("node", ["dist/server.js"], {
+      env: { ...process.env },
       stdio: ["ignore", "pipe", "pipe"],
     });
     serverProc.stdout.on("data", (c) => {
