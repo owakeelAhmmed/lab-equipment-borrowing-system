@@ -25,6 +25,15 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+function formatCurrencyBDT(amount: string | number): string {
+  const num = typeof amount === "string" ? Number.parseFloat(amount) : amount;
+  if (Number.isNaN(num)) return String(amount);
+  return new Intl.NumberFormat("en-BD", {
+    style: "currency",
+    currency: "BDT",
+  }).format(num);
+}
+
 function formatDate(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) {
@@ -257,6 +266,18 @@ export default function EquipmentDetailsPage() {
                       {item.location || "Main Laboratory"}
                     </dd>
                   </div>
+
+                  {item.purchasePrice !== undefined &&
+                  item.purchasePrice !== null ? (
+                    <div className="rounded-[var(--radius)] border border-border bg-muted/30 p-3">
+                      <dt className="text-xs text-muted-foreground">
+                        Purchase Price
+                      </dt>
+                      <dd className="mt-1 truncate text-sm font-bold text-foreground">
+                        {formatCurrencyBDT(item.purchasePrice)}
+                      </dd>
+                    </div>
+                  ) : null}
 
                   <div className="rounded-[var(--radius)] border border-border bg-muted/30 p-3">
                     <dt className="text-xs text-muted-foreground">

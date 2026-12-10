@@ -407,7 +407,7 @@ export function EquipmentForm({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="eq-purchase-price">Purchase Price (USD)</Label>
+                <Label htmlFor="eq-purchase-price">Purchase Price (BDT ৳)</Label>
                 <Input
                   id="eq-purchase-price"
                   type="number"
