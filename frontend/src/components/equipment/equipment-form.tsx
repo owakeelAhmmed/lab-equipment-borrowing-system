@@ -271,15 +271,19 @@ export function EquipmentForm({
                     if (val) setCategoryId(val);
                   }}
                 >
-                  <SelectTrigger id="eq-category">
+                  <SelectTrigger id="eq-category" className="w-full">
                     <SelectValue placeholder="Select category">
                       {categories.find((c) => c.id === categoryId)?.name ??
                         "Select category"}
                     </SelectValue>
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="z-50 max-h-64 min-w-[var(--anchor-width)] max-w-[90vw] overflow-y-auto">
                     {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={cat.id}>
+                      <SelectItem
+                        key={cat.id}
+                        value={cat.id}
+                        className="whitespace-normal break-words"
+                      >
                         {cat.name}
                       </SelectItem>
                     ))}
