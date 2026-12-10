@@ -4,11 +4,20 @@ import { requireAuth, requireRole } from "../../middleware/auth.js";
 import { validateBody } from "../../validators/validate.js";
 import { usersController } from "./users.controller.js";
 import {
+  createUserSchema,
   updateOwnProfileSchema,
   updateUserSchema,
 } from "./users.validation.js";
 
 export const usersRouter = Router();
+
+usersRouter.post(
+  "/",
+  requireAuth,
+  requireRole(Role.ADMIN),
+  validateBody(createUserSchema),
+  (req, res, next) => usersController.createUser(req, res, next),
+);
 
 usersRouter.get("/me", requireAuth, (req, res) =>
   usersController.getMe(req, res),
@@ -21,11 +30,27 @@ usersRouter.patch(
   (req, res, next) => usersController.updateMe(req, res, next),
 );
 
+usersRouter.post(
+  "/",
+  requireAuth,
+  requireRole(Role.ADMIN),
+  validateBody(createUserSchema),
+  (req, res, next) => usersController.createUser(req, res, next),
+);
+
 usersRouter.get(
   "/",
   requireAuth,
   requireRole(Role.ADMIN, Role.STAFF),
   (req, res, next) => usersController.listUsers(req, res, next),
+);
+
+usersRouter.post(
+  "/",
+  requireAuth,
+  requireRole(Role.ADMIN),
+  validateBody(createUserSchema),
+  (req, res, next) => usersController.createUser(req, res, next),
 );
 
 usersRouter.get("/:id", requireAuth, (req, res, next) =>

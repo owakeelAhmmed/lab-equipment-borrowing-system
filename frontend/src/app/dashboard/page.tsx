@@ -36,7 +36,7 @@ export default function DashboardEntryPage() {
     return <StudentDashboard />;
   }
 
-  if (user.role === "STAFF") {
+  if (user.role === "STAFF" || user.role === "ADMIN") {
     return <StaffDashboard />;
   }
 

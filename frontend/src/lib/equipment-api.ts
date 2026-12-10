@@ -33,3 +33,40 @@ export function listEquipment(
 export function getEquipmentById(id: string): Promise<EquipmentItem> {
   return apiFetch<EquipmentItem>(`/api/equipment/${encodeURIComponent(id)}`);
 }
+
+export interface SaveEquipmentPayload {
+  name: string;
+  code: string;
+  categoryId: string;
+  totalQuantity: number;
+  availableQuantity?: number;
+  status?: "AVAILABLE" | "MAINTENANCE" | "RETIRED";
+  location?: string;
+  imageUrl?: string | null;
+  description?: string;
+}
+
+export function createEquipment(
+  payload: SaveEquipmentPayload,
+): Promise<EquipmentItem> {
+  return apiFetch<EquipmentItem>("/api/equipment", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateEquipment(
+  id: string,
+  payload: Partial<SaveEquipmentPayload>,
+): Promise<EquipmentItem> {
+  return apiFetch<EquipmentItem>(`/api/equipment/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteEquipment(id: string): Promise<{ id: string }> {
+  return apiFetch<{ id: string }>(`/api/equipment/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
