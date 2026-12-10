@@ -44,6 +44,19 @@ export class BorrowingService {
       );
     }
 
+    const existingActive =
+      await borrowingRepository.findActiveRequestForEquipment(
+        userId,
+        data.equipmentId,
+      );
+    if (existingActive) {
+      throw new AppError(
+        "You already have an active borrowing request for this equipment.",
+        409,
+        "DUPLICATE_ACTIVE_REQUEST",
+      );
+    }
+
     return prisma.$transaction(async (tx) => {
       const request = await borrowingRepository.createRequest(userId, data, tx);
       await borrowingRepository.createHistoryEntry(

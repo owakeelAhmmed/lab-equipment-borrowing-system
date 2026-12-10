@@ -4,6 +4,27 @@ import type { DbClient } from "../../types/db.js";
 import type { CreateBorrowRequestInput, ListBorrowQuery } from "./borrowing.validation.js";
 
 export class BorrowingRepository {
+  async findActiveRequestForEquipment(
+    userId: string,
+    equipmentId: string,
+    db: DbClient = prisma,
+  ) {
+    return db.borrowRequest.findFirst({
+      where: {
+        userId,
+        equipmentId,
+        status: {
+          in: [
+            BorrowRequestStatus.PENDING,
+            BorrowRequestStatus.APPROVED,
+            BorrowRequestStatus.ISSUED,
+          ],
+        },
+      },
+      select: { id: true, status: true },
+    });
+  }
+
   async createRequest(
     userId: string,
     data: CreateBorrowRequestInput,

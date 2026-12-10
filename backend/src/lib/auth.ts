@@ -12,7 +12,13 @@ export const auth = betterAuth({
   }),
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
-  trustedOrigins: [env.FRONTEND_URL],
+  trustedOrigins: Array.from(
+    new Set([
+      env.FRONTEND_URL,
+      "https://labtrack.sardarit.cloud",
+      "http://localhost:3000",
+    ]),
+  ),
   emailAndPassword: {
     enabled: true,
   },
@@ -22,5 +28,9 @@ export const auth = betterAuth({
   },
   advanced: {
     useSecureCookies: env.NODE_ENV === "production",
+    defaultCookieAttributes: {
+      sameSite: env.NODE_ENV === "production" ? "none" : "lax",
+      secure: env.NODE_ENV === "production",
+    },
   },
 });

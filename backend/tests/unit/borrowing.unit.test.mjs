@@ -305,16 +305,94 @@ describe("Borrowing Module Unit Tests", () => {
     res.locals.validatedQuery = { page: 1, limit: 10 };
     const req = { user: { id: "u1" }, params: { id: "r1" }, body: {} };
 
-    await borrowingController.submitRequest(req, res, () => {});
+    await borrowingController.submitRequest(req, res, () => { });
     assert.equal(res.statusCode, 201);
-    await borrowingController.listMyRequests(req, res, () => {});
-    await borrowingController.listAllRequests(req, res, () => {});
-    await borrowingController.getRequestDetails(req, res, () => {});
-    await borrowingController.approveRequest(req, res, () => {});
-    await borrowingController.rejectRequest(req, res, () => {});
-    await borrowingController.cancelRequest(req, res, () => {});
+    await borrowingController.listMyRequests(req, res, () => { });
+    await borrowingController.listAllRequests(req, res, () => { });
+    await borrowingController.getRequestDetails(req, res, () => { });
+    await borrowingController.approveRequest(req, res, () => { });
+    await borrowingController.rejectRequest(req, res, () => { });
+    await borrowingController.cancelRequest(req, res, () => { });
     assert.equal(res.statusCode, 200);
 
     mocks.forEach((m) => m.mock.restore());
+  });
+
+  it("prevents duplicate active requests and allows non-active or different requests", async () => {
+    const start = new Date(Date.now() + 86400000).toISOString();
+    const end = new Date(Date.now() + 172800000).toISOString();
+
+    mock.method(equipmentRepository, "findEquipmentById", async (id) => ({
+      id,
+      status: EquipmentStatus.AVAILABLE,
+      availableQuantity: 5,
+    }));
+    mock.method(borrowingRepository, "createRequest", async (userId, data) => ({
+      id: `req-${userId}-${data.equipmentId}`,
+      userId,
+      equipmentId: data.equipmentId,
+      status: BorrowRequestStatus.PENDING,
+    }));
+    mock.method(borrowingRepository, "createHistoryEntry", async () => ({}));
+
+    const findActiveMock = mock.method(
+      borrowingRepository,
+      "findActiveRequestForEquipment",
+      async () => null,
+    );
+
+    // 1-3: PENDING, APPROVED, ISSUED block another request
+    for (const status of [
+      BorrowRequestStatus.PENDING,
+      BorrowRequestStatus.APPROVED,
+      BorrowRequestStatus.ISSUED,
+    ]) {
+      findActiveMock.mock.mockImplementation(async () => ({
+        id: "existing-1",
+        status,
+      }));
+      await assert.rejects(
+        () =>
+          borrowingService.submitRequest("student-1", {
+            equipmentId: "eq-1",
+            quantity: 1,
+            purpose: "Lab work",
+            requestedStart: start,
+            requestedEnd: end,
+          }),
+        { statusCode: 409, code: "DUPLICATE_ACTIVE_REQUEST" },
+      );
+    }
+
+    // 4-8: REJECTED, CANCELLED, RETURNED, different student, or different equipment are allowed
+    // (findActiveRequestForEquipment returns null for all of those)
+    findActiveMock.mock.mockImplementation(async () => null);
+
+    const res1 = await borrowingService.submitRequest("student-1", {
+      equipmentId: "eq-1",
+      quantity: 1,
+      purpose: "Retry after rejected/cancelled/returned",
+      requestedStart: start,
+      requestedEnd: end,
+    });
+    assert.equal(res1.status, BorrowRequestStatus.PENDING);
+
+    const res2 = await borrowingService.submitRequest("student-2", {
+      equipmentId: "eq-1",
+      quantity: 1,
+      purpose: "Different student same equipment",
+      requestedStart: start,
+      requestedEnd: end,
+    });
+    assert.equal(res2.userId, "student-2");
+
+    const res3 = await borrowingService.submitRequest("student-1", {
+      equipmentId: "eq-2",
+      quantity: 1,
+      purpose: "Same student different equipment",
+      requestedStart: start,
+      requestedEnd: end,
+    });
+    assert.equal(res3.equipmentId, "eq-2");
   });
 });
