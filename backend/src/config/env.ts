@@ -28,6 +28,9 @@ export const env = {
   DATABASE_URL: process.env.DATABASE_URL || undefined,
   BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET || undefined,
   BETTER_AUTH_URL: process.env.BETTER_AUTH_URL || `http://localhost:${port}`,
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || undefined,
+  CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || undefined,
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || undefined,
 } as const;
 
 export function validateRuntimeEnv(): void {

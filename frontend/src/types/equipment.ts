@@ -25,7 +25,13 @@ export interface EquipmentItem {
   availableQuantity: number;
   status: EquipmentStatus;
   location?: string | null;
+  brand?: string | null;
+  model?: string | null;
+  serialNumber?: string | null;
+  purchaseDate?: string | null;
+  purchasePrice?: string | number | null;
   imageUrl?: string | null;
+  imagePublicId?: string | null;
   createdAt: string;
   updatedAt: string;
   _count?: {

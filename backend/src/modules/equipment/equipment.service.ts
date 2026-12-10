@@ -1,3 +1,8 @@
+import {
+  deleteCloudinaryImage,
+  generateEquipmentUploadSignature,
+  isCloudinaryConfigured,
+} from "../../lib/cloudinary.js";
 import { AppError } from "../../middleware/error-handler.js";
 import { equipmentRepository } from "./equipment.repository.js";
 import type {
@@ -108,7 +113,22 @@ export class EquipmentService {
       );
     }
 
-    return equipmentRepository.updateEquipment(id, data);
+    const updated = await equipmentRepository.updateEquipment(id, data);
+
+    const oldPublicId = existing.imagePublicId;
+    const imageReplacedOrCleared =
+      oldPublicId &&
+      ((data.imagePublicId !== undefined && data.imagePublicId !== oldPublicId) ||
+        data.imageUrl === null);
+
+    if (imageReplacedOrCleared) {
+      const refs = await equipmentRepository.countByImagePublicId(oldPublicId, id);
+      if (refs === 0) {
+        await deleteCloudinaryImage(oldPublicId);
+      }
+    }
+
+    return updated;
   }
 
   async deleteEquipment(id: string) {
@@ -124,7 +144,28 @@ export class EquipmentService {
       );
     }
     await equipmentRepository.deleteEquipment(id);
+
+    if (existing.imagePublicId) {
+      const refs = await equipmentRepository.countByImagePublicId(
+        existing.imagePublicId
+      );
+      if (refs === 0) {
+        await deleteCloudinaryImage(existing.imagePublicId);
+      }
+    }
+
     return { id };
+  }
+
+  getUploadSignature() {
+    if (!isCloudinaryConfigured()) {
+      throw new AppError(
+        "Cloudinary image upload is not configured on the server.",
+        503,
+        "CLOUDINARY_NOT_CONFIGURED",
+      );
+    }
+    return generateEquipmentUploadSignature();
   }
 }
 

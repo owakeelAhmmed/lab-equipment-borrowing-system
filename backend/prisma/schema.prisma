@@ -132,7 +132,13 @@ model Equipment {
   availableQuantity Int
   status            EquipmentStatus @default(AVAILABLE)
   location          String?
+  brand             String?
+  model             String?
+  serialNumber      String?
+  purchaseDate      DateTime?
+  purchasePrice     Decimal?        @db.Decimal(10, 2)
   imageUrl          String?
+  imagePublicId     String?
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
   borrowRequests    BorrowRequest[]

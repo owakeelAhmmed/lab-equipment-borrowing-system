@@ -2,7 +2,7 @@
 
 import { EquipmentCard } from "@/components/equipment/equipment-card";
 import { EquipmentFilters } from "@/components/equipment/equipment-filters";
-import { EquipmentFormDialog } from "@/components/equipment/equipment-form-dialog";
+import Link from "next/link";
 import { PageContainer, PageHeader } from "@/components/shared/page-shell";
 import { PaginationControls } from "@/components/shared/pagination-controls";
 import {
@@ -27,7 +27,6 @@ const PAGE_LIMIT = 12;
 export default function EquipmentCatalogPage() {
   const { user } = useAuth();
   const canManage = user?.role === "ADMIN" || user?.role === "STAFF";
-  const [formOpen, setFormOpen] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -146,25 +145,14 @@ export default function EquipmentCatalogPage() {
         description="Browse available laboratory equipment, filter by category or status, and view item details."
         actions={
           canManage ? (
-            <Button
-              type="button"
-              className="rounded-[var(--radius)]"
-              onClick={() => setFormOpen(true)}
-            >
-              Add Equipment
-            </Button>
+            <Link href="/dashboard/equipment/new">
+              <Button type="button" className="rounded-[var(--radius)]">
+                Add Equipment
+              </Button>
+            </Link>
           ) : null
         }
       />
-
-      {canManage ? (
-        <EquipmentFormDialog
-          open={formOpen}
-          onOpenChange={setFormOpen}
-          categories={categories}
-          onSaved={handleRetry}
-        />
-      ) : null}
 
       <EquipmentFilters
         search={searchInput}
