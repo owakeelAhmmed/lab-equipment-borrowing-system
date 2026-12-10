@@ -162,7 +162,7 @@ export function BorrowRequestForm({
       nextErrors.quantity = `Requested quantity exceeds available stock (${activeEquipment.availableQuantity}).`;
     }
 
-    const trimmedPurpose = purpose.trim();
+      const trimmedPurpose = purpose.trim();
     if (!trimmedPurpose) {
       nextErrors.purpose = "Purpose is required.";
     } else if (trimmedPurpose.length < 3) {
