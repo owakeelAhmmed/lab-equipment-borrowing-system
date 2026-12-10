@@ -37,7 +37,7 @@ jobs:
 
     env:
       NODE_ENV: test
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/labtrack_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/labtrack_test?schema=public
       BETTER_AUTH_SECRET: ci-test-secret-123456789012345678901234567890
       BETTER_AUTH_URL: http://localhost:5000
       FRONTEND_URL: http://localhost:3000
