@@ -1,7 +1,7 @@
 "use client";
 
 import { AppIcon } from "@/components/shared/app-icon";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -76,9 +76,16 @@ export function CancelRequestDialog({
           </DialogDescription>
         </DialogHeader>
 
+        {submitting ? (
+          <p className="rounded-[var(--radius)] bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+            Cancelling your borrowing request...
+          </p>
+        ) : null}
+
         {error ? (
           <Alert variant="destructive" className="rounded-[var(--radius)]">
             <AppIcon icon="withicons-suite:alert-circle" size="sm" />
+            <AlertTitle>Cancellation failed</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
