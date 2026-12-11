@@ -2,6 +2,7 @@
 
 import { AppIcon } from "@/components/shared/app-icon";
 import { AppSelect, type SelectOption } from "@/components/shared/app-select";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -123,16 +124,24 @@ export function EquipmentFilters({
         </div>
 
         {hasActiveFilters ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onReset}
-            className="h-8 rounded-[var(--radius)] px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            <AppIcon icon="withicons-suite:close" size="sm" className="mr-1" />
-            Reset filters
-          </Button>
+          <div className="flex items-center gap-2">
+            <Badge
+              variant="secondary"
+              className="rounded-[var(--radius-sm)] px-2 py-0.5 text-[11px]"
+            >
+              Filtered
+            </Badge>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onReset}
+              className="h-8 rounded-[var(--radius)] px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <AppIcon icon="withicons-suite:close" size="sm" className="mr-1" />
+              Reset filters
+            </Button>
+          </div>
         ) : null}
       </div>
     </section>
