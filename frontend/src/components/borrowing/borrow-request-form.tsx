@@ -79,8 +79,15 @@ export function BorrowRequestForm({
     const loadEquipmentChoices = async () => {
       try {
         const [catalogRes, preselected] = await Promise.all([
-          listEquipment({ availableOnly: true, limit: 100, sortBy: "name", sortOrder: "asc" }),
-          initialEquipmentId ? getEquipmentById(initialEquipmentId) : Promise.resolve(null),
+          listEquipment({
+            availableOnly: true,
+            limit: 100,
+            sortBy: "name",
+            sortOrder: "asc",
+          }),
+          initialEquipmentId
+            ? getEquipmentById(initialEquipmentId)
+            : Promise.resolve(null),
         ]);
 
         if (!active) return;
@@ -162,7 +169,7 @@ export function BorrowRequestForm({
       nextErrors.quantity = `Requested quantity exceeds available stock (${activeEquipment.availableQuantity}).`;
     }
 
-      const trimmedPurpose = purpose.trim();
+    const trimmedPurpose = purpose.trim();
     if (!trimmedPurpose) {
       nextErrors.purpose = "Purpose is required.";
     } else if (trimmedPurpose.length < 3) {
@@ -421,6 +428,12 @@ export function BorrowRequestForm({
                 className="rounded-[var(--radius)]"
               />
             </FormField>
+
+            {submitting ? (
+              <p className="rounded-[var(--radius)] bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                Submitting your borrow request...
+              </p>
+            ) : null}
 
             <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
               {onCancel ? (
