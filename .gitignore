@@ -4,8 +4,6 @@ node_modules/
 .pnp.*
 
 # Environment files (never commit real secrets)
-.env
-.env.*
 !.env.example
 
 # Build outputs
@@ -27,7 +25,6 @@ yarn-error.log*
 # OS & editor files
 .DS_Store
 Thumbs.db
-.vscode/*
 !.vscode/extensions.json
 .idea/
 *.swp
@@ -35,3 +32,4 @@ Thumbs.db
 
 # Testing / coverage
 coverage/
+config.bat
